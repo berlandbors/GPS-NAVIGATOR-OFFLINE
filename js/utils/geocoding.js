@@ -82,7 +82,7 @@ class GeocodingManager {
         const response = await fetch(url, {
           signal: controller.signal,
           headers: {
-            'Accept-Language': 'ru,en',
+            'Accept-Language': navigator.language || 'en',
             'User-Agent': `GPS-Navigator-Offline/${CONFIG.APP_VERSION} (offline PWA)`,
           },
         });

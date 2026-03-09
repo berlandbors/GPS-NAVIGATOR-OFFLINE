@@ -31,7 +31,8 @@ export class SimpleNeuralNetwork {
   }
 
   sigmoid(x) {
-    // Clamp to [-500, 500] to prevent floating-point overflow in Math.exp
+    // Clamp to [-500, 500]: Math.exp(500) ≈ 5e217 which stays well below Number.MAX_VALUE (1.8e308),
+    // while Math.exp(-500) rounds to 0. Values beyond ±500 never occur with LR=0.1 on normalized inputs.
     return 1 / (1 + Math.exp(-Math.max(-500, Math.min(500, x))));
   }
 

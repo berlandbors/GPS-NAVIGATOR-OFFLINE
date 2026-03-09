@@ -38,6 +38,8 @@ const STATIC_ASSETS = [
   '/js/features/trajectory.js',
   '/js/features/altitude-graph.js',
   '/js/features/background-tracking.js',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
 ];
 
 const EXTERNAL_ASSETS = [
