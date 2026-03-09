@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GPS Navigator v3.0"
+  xmlns="http://www.topografix.com/GPX/1/1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>Sample Waypoints - GPS Navigator v3.0</name>
+    <desc>Example waypoints showing the GPX export format</desc>
+    <time>2026-03-09T12:00:00Z</time>
+    <author>
+      <name>GPS Navigator</name>
+    </author>
+  </metadata>
+  <wpt lat="55.751244" lon="37.618423">
+    <ele>144</ele>
+    <time>2026-03-09T10:00:00Z</time>
+    <name>Moscow Center</name>
+    <desc>Accuracy: 8m | Red Square area</desc>
+  </wpt>
+  <wpt lat="55.760133" lon="37.618580">
+    <ele>136</ele>
+    <time>2026-03-09T10:15:00Z</time>
+    <name>Bolshoy Theatre</name>
+    <desc>Accuracy: 12m | Historic theatre</desc>
+  </wpt>
+  <wpt lat="55.756932" lon="37.615528">
+    <ele>148</ele>
+    <time>2026-03-09T10:30:00Z</time>
+    <name>Kremlin</name>
+    <desc>Accuracy: 6m | Moscow Kremlin</desc>
+  </wpt>
+  <wpt lat="55.749510" lon="37.542700">
+    <ele>152</ele>
+    <time>2026-03-09T11:00:00Z</time>
+    <name>Luzhniki Stadium</name>
+    <desc>Accuracy: 15m | Olympic stadium</desc>
+  </wpt>
+  <wpt lat="55.733771" lon="37.587529">
+    <ele>180</ele>
+    <time>2026-03-09T11:30:00Z</time>
+    <name>Sparrow Hills</name>
+    <desc>Accuracy: 10m | MSU viewpoint</desc>
+  </wpt>
+</gpx>
