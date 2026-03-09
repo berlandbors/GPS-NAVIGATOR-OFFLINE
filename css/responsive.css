@@ -1,0 +1,128 @@
+/* GPS Navigator - Responsive / Media Queries */
+
+@media (max-width: 900px) {
+  .app-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #map {
+    height: 350px;
+  }
+
+  .controls-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+
+  .app-header h1 {
+    font-size: 1.4em;
+    letter-spacing: 2px;
+  }
+
+  .ascii-art {
+    display: none;
+  }
+
+  #map {
+    height: 280px;
+  }
+
+  .controls-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-terminal {
+    width: 100%;
+    text-align: center;
+  }
+
+  .modal-content {
+    width: 95%;
+    padding: 16px;
+    max-height: 90vh;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .point-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toast-container {
+    left: 10px;
+    right: 10px;
+    max-width: none;
+  }
+
+  .point-header {
+    flex-direction: column;
+  }
+
+  .point-actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .app-header h1 {
+    font-size: 1.1em;
+  }
+
+  #map {
+    height: 220px;
+  }
+
+  .section-header {
+    font-size: 0.9em;
+    letter-spacing: 1px;
+  }
+}
+
+/* Landscape mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  #map {
+    height: 200px;
+  }
+
+  #boot-screen {
+    justify-content: flex-start;
+    padding-top: 10px;
+  }
+
+  #boot-log {
+    height: 150px;
+  }
+}
+
+/* PWA standalone mode */
+@media (display-mode: standalone) {
+  .app-header {
+    padding-top: env(safe-area-inset-top, 0);
+  }
+
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+}
+
+/* Print */
+@media print {
+  .toast-container,
+  #boot-screen,
+  .modal,
+  .btn-terminal {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+}
