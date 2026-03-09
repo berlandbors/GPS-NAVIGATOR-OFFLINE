@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" fill="#000000"/>
+  <circle cx="96" cy="80" r="40" fill="none" stroke="#00ff00" stroke-width="6"/>
+  <circle cx="96" cy="80" r="16" fill="#00ffff"/>
+  <line x1="96" y1="120" x2="96" y2="156" stroke="#00ff00" stroke-width="6" stroke-linecap="round"/>
+  <line x1="60" y1="80" x2="20" y2="80" stroke="#00ff00" stroke-width="3" stroke-dasharray="6,6"/>
+  <line x1="132" y1="80" x2="172" y2="80" stroke="#00ff00" stroke-width="3" stroke-dasharray="6,6"/>
+  <line x1="96" y1="44" x2="96" y2="4" stroke="#00ff00" stroke-width="3" stroke-dasharray="6,6"/>
+  <text x="96" y="178" text-anchor="middle" fill="#00ff00" font-family="monospace" font-size="16" font-weight="bold">GPS NAV</text>
+</svg>

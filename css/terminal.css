@@ -1,0 +1,340 @@
+/* GPS Navigator - Terminal Theme */
+
+/* Terminal container base */
+.terminal {
+  background: #000;
+  color: #00ff00;
+  font-family: 'VT323', monospace;
+  border: 1px solid #00ff00;
+  padding: 16px;
+  position: relative;
+}
+
+.terminal::before {
+  content: attr(data-title);
+  position: absolute;
+  top: -1px;
+  left: 12px;
+  background: #000;
+  padding: 0 6px;
+  font-size: 0.8em;
+  color: #00ffff;
+  letter-spacing: 2px;
+}
+
+/* Section headers */
+.section-header {
+  color: #00ffff;
+  font-size: 1.1em;
+  letter-spacing: 3px;
+  border-bottom: 1px solid #00ff0040;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+/* Terminal buttons */
+.btn-terminal {
+  background: transparent;
+  color: #00ff00;
+  border: 1px solid #00ff00;
+  padding: 8px 16px;
+  font-family: 'VT323', monospace;
+  font-size: 1em;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-terminal:hover {
+  background: #00ff0020;
+  box-shadow: 0 0 8px #00ff0060;
+  color: #00ff00;
+}
+
+.btn-terminal:active {
+  background: #00ff0040;
+  transform: scale(0.98);
+}
+
+.btn-terminal:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-terminal.active {
+  background: #00ff0030;
+  border-color: #00ffff;
+  color: #00ffff;
+}
+
+/* Danger button */
+.btn-danger {
+  border-color: #ff0000;
+  color: #ff0000;
+}
+
+.btn-danger:hover {
+  background: #ff000020;
+  box-shadow: 0 0 8px #ff000060;
+}
+
+/* Small buttons */
+.btn-small {
+  background: transparent;
+  border: 1px solid #00ff0050;
+  color: #00ff00;
+  padding: 2px 8px;
+  font-family: 'VT323', monospace;
+  font-size: 0.85em;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.btn-small:hover {
+  background: #00ff0015;
+  border-color: #00ff00;
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.85);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  background: #000;
+  border: 1px solid #00ff00;
+  padding: 24px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #00ff00, transparent);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  color: #00ffff;
+  letter-spacing: 2px;
+}
+
+.modal-close {
+  background: none;
+  border: 1px solid #ff0000;
+  color: #ff0000;
+  width: 28px; height: 28px;
+  cursor: pointer;
+  font-size: 1.2em;
+  line-height: 1;
+  font-family: monospace;
+}
+
+/* Status indicators */
+.status-ok { color: #00ff00; }
+.status-warn { color: #ffb000; }
+.status-error { color: #ff0000; }
+.status-info { color: #00ffff; }
+
+/* Online/offline indicator */
+#network-status {
+  font-size: 0.8em;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+}
+
+#network-status.online { color: #00ff00; border-color: #00ff00; }
+#network-status.offline { color: #ff0000; border-color: #ff0000; }
+
+/* Boot screen */
+#boot-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #000;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'VT323', monospace;
+  color: #00ff00;
+}
+
+.boot-logo {
+  font-size: 2em;
+  letter-spacing: 4px;
+  color: #00ffff;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+#boot-log {
+  width: 100%;
+  max-width: 600px;
+  height: 300px;
+  overflow-y: auto;
+  padding: 8px;
+  font-size: 0.9em;
+  border: 1px solid #00ff0030;
+}
+
+.boot-ok { color: #00ff00; margin-right: 8px; }
+.boot-progress-container {
+  width: 100%;
+  max-width: 600px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.boot-progress-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: #001100;
+  border: 1px solid #00ff0040;
+}
+
+#boot-progress-bar {
+  height: 100%;
+  background: #00ff00;
+  width: 0;
+  transition: width 0.1s ease-out;
+}
+
+#boot-progress { color: #00ffff; min-width: 40px; text-align: right; }
+
+/* Toast container */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 350px;
+}
+
+.toast {
+  background: #000;
+  border: 1px solid #00ff00;
+  padding: 10px 14px;
+  font-family: 'VT323', monospace;
+  font-size: 1em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateX(120%);
+}
+
+.toast-success { border-color: #00ff00; color: #00ff00; }
+.toast-error { border-color: #ff0000; color: #ff0000; }
+.toast-warning { border-color: #ffb000; color: #ffb000; }
+.toast-info { border-color: #00ffff; color: #00ffff; }
+
+.toast-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font-size: 1.2em;
+  margin-left: auto;
+  line-height: 1;
+}
+
+/* Point items */
+.point-item {
+  border: 1px solid #00ff0030;
+  padding: 10px;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.point-item:hover { border-color: #00ff0080; }
+
+.point-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.point-name { color: #00ffff; font-size: 1.05em; }
+.point-time { color: #00ff0060; font-size: 0.8em; }
+.point-coords { color: #00ff00; font-size: 0.9em; }
+.point-address { color: #ffb000; font-size: 0.85em; margin-top: 2px; }
+.point-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+.no-points {
+  text-align: center;
+  color: #00ff0040;
+  padding: 24px;
+  letter-spacing: 2px;
+}
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-item { border: 1px solid #00ff0030; padding: 8px; }
+.stat-label { color: #00ff0060; font-size: 0.8em; display: block; }
+.stat-value { color: #00ffff; font-size: 1.3em; }
+
+/* Terminal popup (map) */
+.terminal-popup {
+  background: #000 !important;
+  color: #00ff00;
+  font-family: 'VT323', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  min-width: 200px;
+}
+
+.terminal-popup strong { color: #00ffff; }
+.terminal-popup a { color: #00ff00; }
+.terminal-popup a:hover { color: #00ffff; }
+
+/* AI section */
+.ai-section {
+  border: 1px solid #ff00ff;
+  padding: 12px;
+}
+
+/* Compass */
+.compass-rose { display: block; }
+#compass-container { text-align: center; }
+.compass-reading { color: #00ffff; font-size: 1.2em; margin-top: 6px; }
+
+/* Map links */
+.map-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.map-links a { color: #00ff00; font-size: 0.85em; }
+
+/* Point details */
+.point-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0; }
+.label { color: #00ff0060; margin-right: 6px; }

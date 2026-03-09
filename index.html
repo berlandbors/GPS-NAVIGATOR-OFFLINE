@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="GPS Navigator - Offline PWA with AI-enhanced positioning">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="GPS Nav">
+
+  <!-- Content Security Policy -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://unpkg.com https://html2canvas.hertzen.com;
+    style-src 'self' https://unpkg.com https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.tile.opentopomap.org https://server.arcgisonline.com;
+    connect-src 'self' https://nominatim.openstreetmap.org;
+    worker-src 'self';
+  ">
+
+  <title>GPS Navigator v3.0 - Offline AI</title>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/terminal.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="scanlines terminal-flicker">
+
+  <!-- Boot Screen -->
+  <div id="boot-screen" aria-live="polite" aria-label="System initializing">
+    <div class="boot-logo">
+      <pre class="ascii-art" aria-hidden="true">
+ ██████╗ ██████╗ ███████╗
+██╔════╝ ██╔══██╗██╔════╝
+██║  ███╗██████╔╝███████╗
+██║   ██║██╔═══╝ ╚════██║
+╚██████╔╝██║     ███████║
+ ╚═════╝ ╚═╝     ╚══════╝
+      </pre>
+      <div>GPS NAVIGATOR v3.0 AI ENHANCED</div>
+      <div style="font-size:0.7em;color:#00ff0060;">OFFLINE PWA :: NEURAL NETWORK :: PRIVACY-FIRST</div>
+    </div>
+    <div id="boot-log" role="log"></div>
+    <div class="boot-progress-container">
+      <div class="boot-progress-bar-bg">
+        <div id="boot-progress-bar"></div>
+      </div>
+      <span id="boot-progress">0%</span>
+    </div>
+  </div>
+
+  <!-- Main App (hidden until boot completes) -->
+  <div id="app" class="app-wrapper">
+
+    <!-- Header -->
+    <header class="app-header">
+      <h1>&#9312; GPS NAVIGATOR <span style="color:#00ff00;font-size:0.6em;">v3.0</span></h1>
+      <div class="header-meta">
+        <span id="operator-id" class="glow-cyan">OPERATOR_XXXXX</span>
+        <span id="network-status" class="online">&#x1F7E2; ONLINE</span>
+        <span id="app-version" style="opacity:0.4">v3.0.0</span>
+      </div>
+    </header>
+
+    <div class="app-grid">
+
+      <!-- Left: Map + Controls -->
+      <div>
+        <!-- Map -->
+        <div id="map" role="application" aria-label="Interactive map"></div>
+
+        <!-- Map type selector -->
+        <div class="map-controls" role="toolbar" aria-label="Map type selection">
+          <button class="map-type-btn active" onclick="app.mapManager.setMapType('osm');this.closest('.map-controls').querySelectorAll('.map-type-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active');" aria-pressed="true">OSM</button>
+          <button class="map-type-btn" onclick="app.mapManager.setMapType('topo');this.closest('.map-controls').querySelectorAll('.map-type-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active');" aria-pressed="false">TOPO</button>
+          <button class="map-type-btn" onclick="app.mapManager.setMapType('satellite');this.closest('.map-controls').querySelectorAll('.map-type-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active');" aria-pressed="false">SATELLITE</button>
+        </div>
+
+        <!-- Current Position Panel -->
+        <div class="panel" data-title="CURRENT POSITION">
+          <div class="section-header">&#x1F4E1; CURRENT POSITION</div>
+          <div class="gps-data-grid">
+            <span class="gps-label">LAT:</span>
+            <span class="gps-value" id="current-lat">---</span>
+            <span class="gps-label">LNG:</span>
+            <span class="gps-value" id="current-lng">---</span>
+            <span class="gps-label">ACCURACY:</span>
+            <span class="gps-value" id="current-accuracy">---</span>
+            <span class="gps-label">ALTITUDE:</span>
+            <span class="gps-value" id="current-altitude">---</span>
+            <span class="gps-label">SPEED:</span>
+            <span class="gps-value" id="current-speed">---</span>
+            <span class="gps-label">QUALITY:</span>
+            <span class="gps-value" id="current-quality">---</span>
+            <span class="gps-label">ADDRESS:</span>
+            <span class="gps-value" id="current-address" style="color:#ffb000">---</span>
+          </div>
+        </div>
+
+        <!-- Main Controls -->
+        <div class="controls-grid">
+          <button id="btn-locate" class="btn-terminal" onclick="app.getLocationAndDisplay()" aria-label="Get current location">
+            &#x1F4CD; GET LOCATION
+          </button>
+          <button id="btn-save" class="btn-terminal" onclick="app.getLocationAndSave()" aria-label="Save current location as waypoint">
+            &#x1F4BE; SAVE WAYPOINT
+          </button>
+          <button id="btn-track" class="btn-terminal" onclick="app.toggleTracking()" aria-label="Toggle continuous tracking">
+            &#x25B6; START TRACKING
+          </button>
+          <button id="btn-share" class="btn-terminal" onclick="app.shareCurrentLocation()" aria-label="Share current location">
+            &#x1F4E4; SHARE LOCATION
+          </button>
+        </div>
+
+        <!-- Trajectory Panel -->
+        <div class="panel">
+          <div class="section-header">&#x1F6E4; TRAJECTORY</div>
+          <div class="controls-grid">
+            <button id="btn-trajectory" class="btn-terminal" onclick="app.toggleTrajectory()" aria-label="Record GPS track">
+              &#x1F6E4; RECORD TRACK
+            </button>
+            <button class="btn-terminal" onclick="app.exportTrajectory()" aria-label="Export track as GPX">
+              &#x1F4E5; EXPORT TRACK
+            </button>
+            <button class="btn-terminal" onclick="app.showAltitudeGraph()" aria-label="Show altitude graph">
+              &#x26F0; ALTITUDE GRAPH
+            </button>
+          </div>
+          <div class="traj-stats">
+            <div class="traj-stat">
+              <span class="traj-stat-label">DISTANCE</span>
+              <span class="traj-stat-value" id="traj-distance">0.00 km</span>
+            </div>
+            <div class="traj-stat">
+              <span class="traj-stat-label">POINTS</span>
+              <span class="traj-stat-value" id="traj-points">0</span>
+            </div>
+            <div class="traj-stat">
+              <span class="traj-stat-label">ELEV GAIN</span>
+              <span class="traj-stat-value" id="traj-elevation">N/A</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Sidebar -->
+      <div>
+
+        <!-- AI Panel -->
+        <div class="panel ai-section" role="region" aria-label="AI Neural Network">
+          <div class="section-header" style="color:#ff00ff">&#x1F9E0; NEURAL NETWORK AI</div>
+          <div class="gps-data-grid" style="font-size:0.9em;margin-bottom:12px;">
+            <span class="gps-label">CONFIDENCE:</span>
+            <span class="gps-value" id="ai-confidence" style="color:#ff00ff">---</span>
+            <span class="gps-label">RECOMMENDATION:</span>
+            <span class="gps-value" id="ai-update-rec" style="color:#ff00ff">---</span>
+            <span class="gps-label">POWER MODE:</span>
+            <span class="gps-value" id="ai-power-mode" style="color:#ff00ff">---</span>
+          </div>
+          <div class="controls-grid">
+            <button class="btn-terminal" onclick="app.showAIStats()" style="border-color:#ff00ff;color:#ff00ff;" aria-label="Show AI statistics">
+              &#x1F4CA; AI STATS
+            </button>
+            <button class="btn-terminal" onclick="app.exportAI()" style="border-color:#ff00ff;color:#ff00ff;" aria-label="Export AI model">
+              &#x1F4E4; EXPORT AI
+            </button>
+            <button class="btn-terminal" onclick="document.getElementById('import-ai-input').click()" style="border-color:#ff00ff;color:#ff00ff;" aria-label="Import AI model">
+              &#x1F4E5; IMPORT AI
+            </button>
+            <button class="btn-terminal btn-danger" onclick="app.resetAI()" aria-label="Reset AI to defaults">
+              &#x1F504; RESET AI
+            </button>
+          </div>
+          <input type="file" id="import-ai-input" accept=".json" aria-hidden="true">
+        </div>
+
+        <!-- Compass Panel -->
+        <div class="panel" role="region" aria-label="Compass">
+          <div class="section-header">&#x1F9ED; COMPASS</div>
+          <div style="text-align:center;margin-bottom:8px;">
+            <button class="btn-terminal" onclick="app.toggleCompass()" aria-label="Toggle compass">
+              &#x1F9ED; ACTIVATE COMPASS
+            </button>
+          </div>
+          <div id="compass-container" style="display:none;text-align:center;">
+            <div id="compass-rose" aria-live="polite" aria-label="Compass rose"></div>
+            <div id="compass-heading" class="compass-reading">---</div>
+          </div>
+        </div>
+
+        <!-- Waypoints Panel -->
+        <div class="panel" role="region" aria-label="Saved waypoints">
+          <div class="section-header">&#x1F4CD; SAVED WAYPOINTS</div>
+
+          <!-- Import/Export -->
+          <div class="import-export-grid" style="margin-bottom:10px;">
+            <button class="btn-terminal" onclick="app.exportPoints('gpx')" aria-label="Export waypoints as GPX">
+              &#x1F4E5; EXPORT GPX
+            </button>
+            <button class="btn-terminal" onclick="app.exportPoints('json')" aria-label="Export waypoints as JSON">
+              &#x1F4E5; EXPORT JSON
+            </button>
+            <button class="btn-terminal" onclick="document.getElementById('import-gpx-input').click()" aria-label="Import GPX file">
+              &#x1F4E5; IMPORT GPX
+            </button>
+            <button class="btn-terminal" onclick="app.takeScreenshot()" aria-label="Take screenshot">
+              &#x1F4F8; SCREENSHOT
+            </button>
+          </div>
+          <input type="file" id="import-gpx-input" accept=".gpx" aria-hidden="true">
+
+          <!-- Points list -->
+          <div id="points-list" class="scrollable-list" role="list" aria-label="Waypoints list">
+            <div class="no-points">NO WAYPOINTS SAVED</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+
+  <!-- AI Stats Modal -->
+  <div id="ai-stats-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="ai-stats-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="ai-stats-title">&#x1F9E0; AI STATISTICS</span>
+        <button class="modal-close" data-close-modal aria-label="Close">X</button>
+      </div>
+      <div id="ai-stats-content"></div>
+    </div>
+  </div>
+
+  <!-- Point Details Modal -->
+  <div id="point-details-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="point-details-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="point-details-title">&#x1F4CD; WAYPOINT DETAILS</span>
+        <button class="modal-close" data-close-modal aria-label="Close">X</button>
+      </div>
+      <div id="point-details-content"></div>
+    </div>
+  </div>
+
+  <!-- Altitude Modal -->
+  <div id="altitude-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="altitude-title">
+    <div class="modal-content" style="max-width:700px;">
+      <div class="modal-header">
+        <span id="altitude-title">&#x26F0; ALTITUDE PROFILE</span>
+        <button class="modal-close" data-close-modal aria-label="Close">X</button>
+      </div>
+      <canvas id="altitude-canvas" width="660" height="220" role="img" aria-label="Elevation profile chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="settings-title">&#x2699; SETTINGS</span>
+        <button class="modal-close" data-close-modal aria-label="Close">X</button>
+      </div>
+      <div id="settings-content">
+        <div style="margin-bottom:12px;">
+          <label style="display:block;margin-bottom:4px;color:#00ff0060;">MAP TYPE DEFAULT</label>
+          <select id="setting-map-type" style="background:#000;color:#00ff00;border:1px solid #00ff0040;font-family:VT323,monospace;font-size:1em;padding:4px 8px;width:100%;">
+            <option value="osm">OpenStreetMap</option>
+            <option value="topo">Topographic</option>
+            <option value="satellite">Satellite</option>
+          </select>
+        </div>
+        <button class="btn-terminal" onclick="app.bgTracking && app.toggleBackgroundTracking()" aria-label="Toggle background tracking">
+          &#x1F4E1; BACKGROUND TRACKING
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
